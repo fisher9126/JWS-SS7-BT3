@@ -1,0 +1,82 @@
+
+# Phân tích bài toán bảo mật động bằng Custom Annotation
+
+## Input / Output
+
+### Input
+
+Các hàm giao dịch nhận:
+- amount
+- toUser
+- otp
+
+Ví dụ:
+
+```java
+withdraw(double amount, String otp)
+transfer(String toUser, double amount, String otp)
+Output
+OTP hợp lệ:
+"Rút tiền thành công"
+"Chuyển khoản thành công"
+OTP sai / rỗng / null:
+Ném RuntimeException
+Chặn thực thi method gốc
+Vấn đề hiện tại
+
+Logic:
+
+if (!verifyOtp(otp))
+
+đang bị:
+
+copy-paste nhiều nơi
+trộn với business logic
+khó bảo trì
+dễ quên check OTP ở method mới
+Tại sao dùng Custom Annotation tối ưu hơn Pointcut theo tên hàm?
+Cách cũ: quét theo tên hàm
+
+Ví dụ:
+
+execution(* *withdraw*(..))
+execution(* *transfer*(..))
+
+Nhược điểm:
+
+Phụ thuộc tên method
+Đổi tên method là hỏng bảo mật
+Không linh hoạt
+Khó mở rộng
+Không thể hiện rõ ý nghĩa nghiệp vụ
+Cách mới: dùng @RequiresOTP
+
+Ví dụ:
+
+@RequiresOTP
+public String withdraw(...)
+
+Ưu điểm:
+
+Đánh dấu trực tiếp method cần bảo mật
+Không phụ thuộc tên hàm
+Dễ mở rộng
+Dễ đọc
+Tách biệt security concern khỏi business logic
+Chỉ cần thêm annotation cho method mới
+Kiến trúc sau khi refactor
+Service
+
+Chỉ xử lý nghiệp vụ.
+
+Annotation
+
+Đánh dấu method cần OTP.
+
+Aspect
+
+Tự động:
+
+kiểm tra OTP
+validate OTP rỗng/null
+chặn method nếu OTP sai
